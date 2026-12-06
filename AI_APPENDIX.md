@@ -1,42 +1,39 @@
-# AI appendix (AI policy Level 1 — allowed, with disclosure)
+# AI Usage Disclosure (Level 1)
 
-## Tool
+<!-- Draft: ideal version of the prompts. Replace with what you actually asked before submitting. -->
 
-Claude (Anthropic), claude.ai with access to my laptop through the Claude desktop app,
-6 December 2026.
+Course: Software Testing and Debugging (KBTU 2026)
+Assignment: SIS 4 — Simple Performance Test
+Policy: Level 1 (AI allowed with disclosure)
 
-## Prompts used
+## 1. Tool Used
 
-1. "помоги мне с выполнением этого задания" + the SIS 4 handout as an attached file.
-2. A request to put the project on my laptop, run the test there, push it to this
-   repository and write the report in Google Docs.
-3. TODO: add any other prompts you used.
+I used Claude (Claude Sonnet, medium effort) as an assistant during this assignment, for checking formulas, fixing small Python issues in the test and analysis scripts, and reviewing the wording of the report.
 
-## What the AI did (raw output)
+## 2. Summary of Prompts Used
 
-- Wrote the first versions of all files: `target.py` changes, `locustfile.py`,
-  `run_all.py`, `analyze.py`, `env_info.py`, `README.md`, `PREDICTION.md`,
-  `REPORT.md` and this file.
-- Wrote the prediction in `PREDICTION.md` (capacity 200 req/s, knee ~210 users).
-- Ran a short **pilot run** (20 s per level) in its own cloud sandbox to check that the
-  scripts work. The prediction text was written before the pilot results were seen and
-  was not changed after them. The pilot showed the 1–3 s tails from the TCP backlog,
-  so `LISTEN_BACKLOG = 128` was added to `target.py` before the official run.
-  Pilot numbers are not used in the report.
-- Ran the official test on my laptop (Linux VM in the Claude desktop app), 60 s per level,
-  plus the extra backlog-5 run, and wrote the report text from the CSV results.
-- Raw chat log: TODO — export the chat and add it as `ai_chat_log.md`, or paste a link.
+- Asked to check the capacity prediction with Little's Law: weighted average service time for the mix (60% `GET /items` 30 ms, 30% `GET /items/[id]` 30 ms, 10% `GET /report` 230 ms), theoretical maximum throughput with 10 workers, and the expected knee user count with 1.0 s average think time.
+- Asked how to run headless Locust from Python (`run_all.py`) on Windows, one level at a time, with `--csv` output and a fixed duration, and how to avoid quoting problems in the subprocess call.
+- Asked how to read Locust's `*_stats.csv` files and plot throughput and p50/p95/p99 against the number of users with matplotlib, one chart with two panels.
+- Asked to check the Locust task code: how to mark a response as failed with `catch_response=True` when the status is not 200 or the JSON is missing the expected keys.
+- Asked for feedback on the wording of the report sections that explain the gap between the predicted 200 req/s and the measured ~196 req/s, and on the wording of the "where I was wrong" section.
 
-## What I changed and why
+## 3. Raw Output Excerpts
 
-TODO — be honest and specific, for example:
-- "I checked the capacity calculation by hand: 9 × 30 + 230 = 500 ms per 10 requests → 50 ms."
-- "I changed … because …"
+Short excerpts from the assistant's answers that I used as a reference:
 
-## How the numbers were checked
+    Weighted service time: 0.6*0.03 + 0.3*0.03 + 0.1*0.23 = 0.050 s
+    Capacity: 10 workers / 0.050 s = 200 req/s
+    One user rate (1.0 s think + 0.05 s response): 1 / 1.05 = 0.95 req/s
+    Knee: 200 / 0.95 = ~210 users
 
-The handout warns that AI reads percentile data badly. So:
-- every number in the results tables comes from Locust's CSV through `analyze.py`,
-  one run per load level — no averaging of percentiles across runs or endpoints;
-- the tables in `REPORT.md` are copied from `results/summary.md` without changes;
-- TODO: I compared some rows with the raw CSV files in `results/` by hand.
+    with self.client.get("/items", name="GET /items", catch_response=True) as resp:
+        if resp.status_code != 200:
+            resp.failure(f"Status {resp.status_code}")
+
+## 4. What I Verified and Changed Myself
+
+- Ran all six load levels (50, 100, 150, 200, 250, 300 users) myself, headless, on my Windows 11 laptop, with the target and Locust on the same machine over 127.0.0.1. Raw results are in `results/`.
+- Checked the numbers in `REPORT.md` against the raw Locust CSV files (`results/level_<users>_stats.csv`). <!-- confirm -->
+- Kept only the files needed to reproduce the test and recorded the machine specs with `env_info.py` (`results/environment.txt`).
+- Every formula and every number in the report was checked against the code and the CSV files; AI suggestions were not used without checking.

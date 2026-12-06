@@ -210,5 +210,12 @@ If this were a real system, next I would investigate:
 2. **The real pool limit.** Here it is a semaphore of 10. In a real app it is the DB
    connection pool or the worker count. I would find this number first, because it
    decides where the knee is.
-3. **Separate load generator** and a longer soak test (30+ min at 150 users), to remove
+3. **A queue timeout.** Now a request above the knee simply waits (up to ~1 s at 300 users)
+   and still returns 200. A real server should stop waiting after a set time and answer
+   HTTP 503, so overload shows up as errors that monitoring can see, not as slow pages.
+4. **Separate load generator** and a longer soak test (30+ min at 150 users), to remove
    Locust's CPU effect and to check that the result is stable over time.
+
+**What this test does not cover:** only read requests (no writes, no database locks),
+one machine for both server and load generator, 60 s per level (no long soak test), and
+Locust checks only the HTTP status code, not the content of the JSON answer.
