@@ -1,0 +1,11 @@
+Date: 2026-12-06T15:54:42
+OS: Linux-6.8.0-149-generic-x86_64-with-glibc2.35
+CPU: x86_64
+CPU cores (logical): 4
+Python: 3.10.12
+RAM: 3.8 GB
+Locust: 2.46.0
+Target and load generator: same machine, 127.0.0.1
+Host: Windows laptop, 11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz
+Runtime: Linux VM inside the Claude desktop app on that laptop (4 vCPU, 3.8 GB RAM visible to the VM)
+Levels run one by one, target restarted before each level

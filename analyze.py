@@ -111,6 +111,21 @@ def main():
     fig.savefig(RESULTS / "chart.png", dpi=120)
     print("Saved results/chart.png")
 
+    # p95 of every endpoint separately (never mixed into one number)
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    colors = ["#1f6feb", "#8250df", "#d1242f", "#1a7f37"]
+    for color, ep in zip(colors, endpoints):
+        ax.plot(users, [num(levels[u][ep], "95%") for u in users], "o-",
+                color=color, label=f"p95 {ep}")
+    ax.set_xlabel("Concurrent users")
+    ax.set_ylabel("p95 response time (ms)")
+    ax.set_title("p95 per endpoint vs users")
+    ax.legend(loc="upper left")
+    ax.grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(RESULTS / "p95_by_endpoint.png", dpi=120)
+    print("Saved results/p95_by_endpoint.png")
+
 
 if __name__ == "__main__":
     main()

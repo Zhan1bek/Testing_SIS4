@@ -16,7 +16,8 @@ A load test of a small local server (`target.py`) with Locust.
 | `env_info.py` | Records the machine (OS, CPU, RAM, versions) to `results/environment.txt` |
 | `PREDICTION.md` | My prediction, written and committed before the first run |
 | `REPORT.md` | The report |
-| `results/` | Raw Locust CSV files, `summary.md`, `chart.png`, `environment.txt` |
+| `results/` | Raw Locust CSV files (`level_<users>_*`), `summary.md`, `chart.png`, `p95_by_endpoint.png`, `environment.txt`; `extra_backlog5_150_*` = extra run with listen backlog 5 |
+| `AI_APPENDIX.md` | AI use disclosure |
 
 ## Changes to the class target
 
@@ -56,4 +57,7 @@ Stop `target.py` with Ctrl+C when you are done.
 - Load profile: 50, 100, 150, 200, 250, 300 users; ramp-up 5 s (not measured,
   `--reset-stats`), then 60 s measured at each level; 10 s pause between levels
 - Each level is a separate Locust run, so the numbers of one level do not mix
-  with another
+  with another. In the official run the target was restarted before each level
+  (`python3 run_all.py --levels <N>` once per level).
+- Extra run: `LISTEN_BACKLOG = 5`, 150 users, 60 s, CSV prefix `results/extra_backlog5_150`:
+  `locust -f locustfile.py --host http://127.0.0.1:8000 --headless --users 150 --spawn-rate 30 --run-time 65s --reset-stats --csv results/extra_backlog5_150`
